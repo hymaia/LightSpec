@@ -1,5 +1,13 @@
 # lightspec
 
+## 0.7.1
+
+### Patch Changes
+
+- [`63169be`](https://github.com/hymaia/LightSpec/commit/63169be541e8a985917a447e0f25211ae59a8ccd) Thanks [@viteinfinite](https://github.com/viteinfinite)! - Fix the `lightspec-loop` skill telling subagents to run `lightspec apply`, which is not a CLI command; it now points them to the `lightspec-apply` skill.
+
+- [`2dfdb8d`](https://github.com/hymaia/LightSpec/commit/2dfdb8d90235b725b905a2a7ec9b760e0d112e4e) Thanks [@viteinfinite](https://github.com/viteinfinite)! - Fix the skill name printed after `lightspec init` (`lightspec-agentsmd-check`), stop `lightspec show <change>` from warning about a `scenarios` flag that was never passed, and describe `lightspec view` as a dashboard rather than an interactive one. README brought up to date with the current CLI.
+
 ## 0.7.0
 
 ### Minor Changes
