@@ -6,7 +6,7 @@
   </a>
   
 </p>
-<p align="center">Light spec-driven development for AI coding assistants.</p>
+<p align="center">Light spec-driven development for Agentic Coding.</p>
 <p align="center">
   <a href="https://github.com/augmenter-dev/lightspec/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/augmenter-dev/lightspec/actions/workflows/ci.yml/badge.svg" /></a>
   <a href="https://www.npmjs.com/package/lightspec"><img alt="npm version" src="https://img.shields.io/npm/v/lightspec?style=flat-square" /></a>
