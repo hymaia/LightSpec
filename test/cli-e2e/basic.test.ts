@@ -164,7 +164,8 @@ describe('lightspec CLI e2e basics', () => {
         ['init', '--tools', 'universal', '--skills-location', 'home'],
         {
           cwd: emptyProjectDir,
-          env: { HOME: fakeHome },
+          // os.homedir() reads HOME on POSIX and USERPROFILE on Windows
+          env: { HOME: fakeHome, USERPROFILE: fakeHome },
         }
       );
       expect(result.exitCode).toBe(0);
