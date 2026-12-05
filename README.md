@@ -1,7 +1,7 @@
 <p align="center">
   <a href="https://github.com/augmenter-dev/lightspec">
     <picture>
-      <img src="assets/augmenter-lightspec.svg" alt="LightSpec logo" height="156">
+      <img src="assets/lightspec-logo.svg" alt="LightSpec logo" height="156">
     </picture>
   </a>
   
