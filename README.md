@@ -24,11 +24,11 @@
 
 A fork of [OpenSpec](https://github.com/Fission-AI/OpenSpec), focused on simplicity and skill-based agents.
 
-LightSpec aligns humans and AI coding assistants with spec-driven development so you agree on what to build before any code is written. **No API keys required.**
+LightSpec aligns humans and coding agents with spec-driven development so you agree on what to build before any code is written. **No API keys required.**
 
 ## Why LightSpec?
 
-AI coding assistants are powerful but unpredictable when requirements live in chat history. LightSpec adds a lightweight specification workflow that locks intent before implementation, giving you structured, reviewable outputs.
+Coding agents are powerful but unpredictable when requirements live in chat history. LightSpec adds a lightweight specification workflow that locks intent before implementation, giving you structured, reviewable outputs.
 
 Key outcomes:
 - Human and AI stakeholders agree on specs before work begins.
@@ -365,7 +365,7 @@ LightSpec’s two-folder model (`lightspec/specs/` for the current truth, `light
 Kiro keeps requirements, design and tasks per feature under `.kiro/specs/<feature>/`. LightSpec keeps a single current-truth spec per capability in `lightspec/specs/` and puts each change (proposal, tasks, design and the deltas to every affected spec) in one folder under `lightspec/changes/`, so a change that touches several capabilities is still reviewed and archived as one unit.
 
 ### vs. No Specs
-Without specs, AI coding assistants generate code from vague prompts, often missing requirements or adding unwanted features. LightSpec brings predictability by agreeing on the desired behavior before any code is written.
+Without specs, coding agents generate code from vague prompts, often missing requirements or adding unwanted features. LightSpec brings predictability by agreeing on the desired behavior before any code is written.
 
 ## Team Adoption
 
