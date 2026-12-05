@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { promises as fs } from 'fs';
 import path from 'path';
-import { execSync } from 'child_process';
+import { execSync, spawnSync } from 'child_process';
 
 describe('top-level show command', () => {
   const projectRoot = process.cwd();
@@ -59,6 +59,21 @@ describe('top-level show command', () => {
       const json = JSON.parse(output);
       expect(json.id).toBe('demo');
       expect(Array.isArray(json.deltas)).toBe(true);
+    } finally {
+      process.chdir(originalCwd);
+    }
+  });
+
+  it('does not warn about spec-only flags the user did not pass when showing a change', () => {
+    const originalCwd = process.cwd();
+    try {
+      process.chdir(testDir);
+      const result = spawnSync('node', [lightspecBin, 'show', 'demo', '--json'], { encoding: 'utf-8' });
+      expect(result.status).toBe(0);
+      expect(result.stderr).not.toContain('Ignoring flags');
+
+      const withFlag = spawnSync('node', [lightspecBin, 'show', 'demo', '--json', '--no-scenarios'], { encoding: 'utf-8' });
+      expect(withFlag.stderr).toContain('Ignoring flags not applicable to change: scenarios');
     } finally {
       process.chdir(originalCwd);
     }

@@ -1,6 +1,6 @@
 export const loopFrontmatter = `---
 name: lightspec-loop
-description: Use when systematically implementing LightSpec change proposals through clean, sequential delegation. For instance, when the user applies the plan using /lightspec:apply.
+description: Use when systematically implementing LightSpec change proposals through clean, sequential delegation. For instance, when the user applies the plan with the lightspec-apply skill.
 disable-model-invocation: false
 user-invocable: true
 metadata:

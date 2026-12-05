@@ -136,7 +136,7 @@ program
 
 program
   .command('view')
-  .description('Display an interactive dashboard of specs and changes')
+  .description('Display a dashboard of specs and changes')
   .action(async () => {
     try {
       const viewCommand = new ViewCommand();

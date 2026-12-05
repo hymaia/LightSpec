@@ -124,7 +124,11 @@ export class ShowCommand {
   private warnIrrelevantFlags(type: ItemType, options: { [k: string]: any }): boolean {
     const irrelevant: string[] = [];
     if (type === 'change') {
-      for (const k of SPEC_FLAG_KEYS) if (k in options) irrelevant.push(k);
+      for (const k of SPEC_FLAG_KEYS) {
+        // `--no-scenarios` makes commander default `scenarios` to true; only an explicit false was passed by the user
+        const passed = k === 'scenarios' ? options[k] === false : options[k] !== undefined;
+        if (passed) irrelevant.push(k);
+      }
     } else {
       for (const k of CHANGE_FLAG_KEYS) if (k in options) irrelevant.push(k);
     }

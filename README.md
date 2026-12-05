@@ -28,7 +28,7 @@ LightSpec aligns humans and AI coding assistants with spec-driven development so
 
 ## Why LightSpec?
 
-AI coding assistants are powerful but unpredictable when requirements live in chat history. LightSpec adds a lightweight specification workflow that locks intent before implementation, giving you deterministic, reviewable outputs.
+AI coding assistants are powerful but unpredictable when requirements live in chat history. LightSpec adds a lightweight specification workflow that locks intent before implementation, giving you structured, reviewable outputs.
 
 Key outcomes:
 - Human and AI stakeholders agree on specs before work begins.
@@ -112,7 +112,7 @@ See the full comparison in [How LightSpec Compares](#how-lightspec-compares).
 - Roo Code
 - Trae
 - Trae CN
-- Universal agent skills (`.agents`, for Codex, Amp, VS Code, Zed, Warp, Goose, Cursor, Gemini CLI, GitHub Copilot, OpenCode, Replit, and similar assistants)
+- Universal agent skills (`.agents/skills` in the project, `~/.config/agents/skills` at home; for Codex, Amp, VS Code, Zed, Warp, Goose, Cursor, Gemini CLI, GitHub Copilot, OpenCode, Replit, and similar assistants)
 - Windsurf
 - Zencoder
 - Any AGENTS.md-compatible assistant (via Universal `AGENTS.md`)
@@ -124,43 +124,8 @@ See the full comparison in [How LightSpec Compares](#how-lightspec-compares).
 
 #### Step 1: Install the CLI globally
 
-**Option A: Using npm**
-
 ```bash
 npm install -g lightspec@latest
-```
-
-Verify installation:
-```bash
-lightspec --version
-```
-
-**Option B: Using Nix (NixOS and Nix package manager)**
-
-Run LightSpec directly without installation:
-```bash
-nix run github:augmenter-dev/lightspec -- init
-```
-
-Or install to your profile:
-```bash
-nix profile install github:augmenter-dev/lightspec
-```
-
-Or add to your development environment in `flake.nix`:
-```nix
-{
-  inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
-    lightspec.url = "github:augmenter-dev/lightspec";
-  };
-
-  outputs = { nixpkgs, lightspec, ... }: {
-    devShells.x86_64-linux.default = nixpkgs.legacyPackages.x86_64-linux.mkShell {
-      buildInputs = [ lightspec.packages.x86_64-linux.default ];
-    };
-  };
-}
 ```
 
 Verify installation:
@@ -181,26 +146,31 @@ lightspec init
 ```
 
 **What happens during initialization:**
-- You'll be prompted to pick any natively supported AI tools using the current LightSpec provider IDs and install paths (for example `claude-code`, `cline`, `costrict`, `qoder`, `qwen-code`, `roo`, `universal`)
-- LightSpec automatically configures skills for the tools you choose and always writes a managed `AGENTS.md` hand-off at the project root
-- A new `lightspec/` directory structure is created in your project
+- You pick the AI tools to configure (provider IDs such as `claude-code`, `cline`, `costrict`, `qoder`, `qwen-code`, `roo`, `universal`), then choose whether skills go in the project or in your home directory
+- LightSpec installs the [agent skills](#agent-skills) for each tool you chose and always writes a managed `AGENTS.md` hand-off at the project root
+- It creates the `lightspec/` directory: `lightspec/AGENTS.md` (workflow instructions for your assistant), `lightspec/specs/`, `lightspec/changes/` and `lightspec/changes/archive/`
+
+To skip the prompts (for example in scripts or CI):
+```bash
+lightspec init --tools claude-code,universal --skills-location project
+```
+`--tools` also accepts `all` or `none`. Run `lightspec init --help` for the full list of tool IDs.
 
 **After setup:**
-- Primary AI tools can trigger `/lightspec` workflows without additional configuration
 - Run `lightspec list` to verify the setup and view any active changes
 - If your coding assistant doesn't surface the new skills right away, restart it. Skills are loaded at startup, so a fresh launch ensures they appear
-- Depending on your AI tool, you'll need to invoke the lightspec skills with either slash commands (e.g. `/lightspec:proposal`) or dollar commands (e.g. `$lightspec-proposal`) to create change proposals, apply changes, or archive completed work
+- The skills are named `lightspec-proposal`, `lightspec-apply`, `lightspec-archive`, `lightspec-agentsmd-check` and `lightspec-loop`. How you invoke them depends on your assistant: as a slash command (e.g. `/lightspec-proposal` in Claude Code), a dollar command (e.g. `$lightspec-proposal` in Codex), or just by asking in plain language
 
 ### Optional: Populate Project Context
 
 After `lightspec init` completes, you'll receive a suggested command to validate and populate your project context:
 
 ```text
-Validate and populate your project context:
-"/lightspec:agentsmd-check"
+1. Validate and populate your project context:
+   Run the "lightspec-agentsmd-check" skill
 ```
 
-Use the `/lightspec:agentsmd-check` skill to validate that your agent instruction file (CLAUDE.md or AGENTS.md) contains adequate project context. The skill will check for required properties like Purpose, Tech Stack, Architecture Patterns, and more. If anything is missing, it can help you explore the codebase and populate the missing information.
+Use the `lightspec-agentsmd-check` skill to check that the root agent instruction file already loaded by your assistant (`AGENTS.md` or `CLAUDE.md`) contains adequate project context. The skill checks for sections like Purpose, Domain Context, Tech Stack, project conventions (Architecture Patterns, Testing Strategy and so on, where relevant) and Important Constraints. If anything is missing, it can help you explore the codebase and fill it in.
 
 ### Create Your First Change
 
@@ -210,10 +180,10 @@ Here's a real example showing the complete LightSpec workflow. This works with a
 Start by asking your AI to create a change proposal:
 
 ```text
-You: Create an LightSpec change proposal for adding profile search filters by role and team
-     (Shortcut for tools with slash commands: /lightspec:proposal Add profile search filters)
+You: Create a LightSpec change proposal for adding profile search filters by role and team
+     (Shortcut: /lightspec-proposal Add profile search filters)
 
-AI:  I'll create an LightSpec change proposal for profile filters.
+AI:  I'll create a LightSpec change proposal for profile filters.
      *Scaffolds lightspec/changes/add-profile-filters/ with proposal.md, tasks.md, spec deltas.*
 ```
 
@@ -223,8 +193,10 @@ Check that the change was created correctly and review the proposal:
 ```bash
 $ lightspec list                             # Confirm the change folder exists
 $ lightspec validate add-profile-filters     # Validate spec formatting
-$ lightspec show add-profile-filters         # Review proposal, tasks, and spec delta
+$ lightspec show add-profile-filters         # Review the proposal
 ```
+
+Read `tasks.md` and the spec deltas under `lightspec/changes/add-profile-filters/specs/` directly, or use `lightspec show add-profile-filters --json --deltas-only` to see the parsed deltas.
 
 #### 3. Refine the Specs
 Iterate on the specifications until they match your needs:
@@ -241,7 +213,7 @@ Once specs look good, start implementation:
 
 ```text
 You: The specs look good. Let's implement this change.
-     (Shortcut for tools with slash commands: /lightspec:apply add-profile-filters)
+     (Shortcut: /lightspec-apply add-profile-filters)
 
 AI:  I'll work through the tasks in the add-profile-filters change.
      *Implements tasks from lightspec/changes/add-profile-filters/tasks.md*
@@ -255,10 +227,10 @@ After implementation is complete, archive the change:
 AI:  All tasks are complete. The implementation is ready.
 
 You: Please archive the change
-     (Shortcut for tools with slash commands: /lightspec:archive add-profile-filters)
+     (Shortcut: /lightspec-archive add-profile-filters)
 
 AI:  I'll archive the add-profile-filters change.
-    *Runs: lightspec archive add-profile-filters --yes*
+     *Runs: lightspec archive add-profile-filters --yes*
      ✓ Change archived successfully. Specs updated. Ready for the next feature!
 ```
 
@@ -270,12 +242,17 @@ $ lightspec archive add-profile-filters --yes  # Archive the completed change wi
 ## Command Reference
 
 ```bash
-lightspec list               # View active change folders
-lightspec view               # Interactive dashboard of specs and changes
-lightspec show <change>      # Display change details (proposal, tasks, spec updates)
-lightspec validate <change>  # Check spec formatting and structure
-lightspec archive <change> [--yes|-y]   # Move a completed change into archive/ (non-interactive with --yes)
+lightspec init [path] [--tools <ids>] [--skills-location project|home]  # Set up LightSpec and install skills
+lightspec update [path]      # Refresh AGENTS.md and the skills of already-configured tools
+lightspec list [--specs]     # List active changes (or specs)
+lightspec view               # Dashboard of specs and changes
+lightspec show <item>        # Show a change (its proposal) or a spec; --json for structured output
+lightspec validate <item>    # Check change or spec formatting (--strict, --all, --json)
+lightspec archive <change> [--yes|-y]   # Apply the change's deltas to lightspec/specs/ and move it to
+                                        # lightspec/changes/archive/YYYY-MM-DD-<change>/
 ```
+
+Also available: `lightspec change …` and `lightspec spec …` (show, list, validate), `lightspec config …` (global settings), `lightspec completion …` (shell completions) and `lightspec feedback <message>`. Run `lightspec --help` or `lightspec <command> --help` for every option.
 
 ## Example: How AI Creates LightSpec Files
 
@@ -285,9 +262,9 @@ When you ask your AI assistant to "add two-factor authentication", it creates:
 lightspec/
 ├── specs/
 │   └── auth/
-│       └── spec.md           # Current auth spec (if exists)
+│       └── spec.md           # Existing auth spec (current truth)
 └── changes/
-    └── add-2fa/              # AI creates this entire structure
+    └── add-2fa/              # Scaffolded by the lightspec-proposal skill
         ├── proposal.md       # Why and what changes
         ├── tasks.md          # Implementation checklist
         ├── design.md         # Technical decisions (optional)
@@ -296,13 +273,13 @@ lightspec/
                 └── spec.md   # Delta showing additions
 ```
 
-### AI-Generated Spec (created in `lightspec/specs/auth/spec.md`):
+### Existing Spec (`lightspec/specs/auth/spec.md`):
 
 ```markdown
 # Auth Specification
 
 ## Purpose
-Authentication and session management.
+Authentication and session management for users signing in to the application.
 
 ## Requirements
 ### Requirement: User Authentication
@@ -344,7 +321,7 @@ The system MUST require a second factor during login.
 - [ ] 3.2 Update login flow UI
 ```
 
-**Important:** You don't create these files manually. Your AI assistant generates them based on your requirements and the existing codebase.
+**Note:** You usually don't write these files by hand: your AI assistant generates them from your requirements and the existing codebase. You can still create or edit them manually.
 
 ## Understanding LightSpec Files
 
@@ -354,23 +331,30 @@ Deltas are "patches" that show how specs change:
 
 - **`## ADDED Requirements`** - New capabilities
 - **`## MODIFIED Requirements`** - Changed behavior (include complete updated text)
-- **`## REMOVED Requirements`** - Deprecated features
+- **`## REMOVED Requirements`** - Deprecated features (the requirement header alone is enough)
+- **`## RENAMED Requirements`** - Renamed requirements, as `FROM`/`TO` pairs:
+  ```markdown
+  ## RENAMED Requirements
+  - FROM: `### Requirement: Login`
+  - TO: `### Requirement: User Authentication`
+  ```
 
 **Format requirements:**
 - Use `### Requirement: <name>` for headers
-- Every requirement needs at least one `#### Scenario:` block
-- Use SHALL/MUST in requirement text
+- Every ADDED or MODIFIED requirement needs at least one `#### Scenario:` block
+- Use SHALL/MUST in ADDED and MODIFIED requirement text
+- Run `lightspec validate <change> --strict` to check a change before review
 
 ## How LightSpec Compares
 
 ### vs. OpenSpec
-OpenSpec has evolved into a more mature yet complex tool with a rich feature set. LightSpec focuses on simplicity and ease of adoption, especially for teams new to spec-driven development. LightSpec's minimalist approach has the additional benefit of reducing the number of skills and commands needed, and reducing the risk of involuntary skill activation from AI assistants.
+OpenSpec has evolved into a more mature yet more complex tool with a rich feature set. LightSpec focuses on simplicity and ease of adoption, especially for teams new to spec-driven development: it installs five skills and keeps the command set small.
 
 ### vs. spec-kit
-LightSpec’s two-folder model (`lightspec/specs/` for the current truth, `lightspec/changes/` for proposed updates) keeps state and diffs separate. This scales when you modify existing features or touch multiple specs. spec-kit is strong for greenfield/0→1 but provides less structure for cross-spec updates and evolving features.
+LightSpec’s two-folder model (`lightspec/specs/` for the current truth, `lightspec/changes/` for proposed updates) keeps state and diffs separate, and each change carries explicit ADDED/MODIFIED/REMOVED/RENAMED deltas that are merged into the specs on archive. This scales when you modify existing features or touch several specs in one change.
 
 ### vs. Kiro.dev
-LightSpec groups every change for a feature in one folder (`lightspec/changes/feature-name/`), making it easy to track related specs, tasks, and designs together. Kiro spreads updates across multiple spec folders, which can make feature tracking harder.
+Kiro keeps requirements, design and tasks per feature under `.kiro/specs/<feature>/`. LightSpec keeps a single current-truth spec per capability in `lightspec/specs/` and puts each change (proposal, tasks, design and the deltas to every affected spec) in one folder under `lightspec/changes/`, so a change that touches several capabilities is still reviewed and archived as one unit.
 
 ### vs. No Specs
 Without specs, AI coding assistants generate code from vague prompts, often missing requirements or adding unwanted features. LightSpec brings predictability by agreeing on the desired behavior before any code is written.
@@ -382,7 +366,7 @@ Without specs, AI coding assistants generate code from vague prompts, often miss
 3. **Grow incrementally** – Each change archives into living specs that document your system.
 4. **Stay flexible** – Different teammates can use Claude Code, CodeBuddy, Cursor, or any AGENTS.md-compatible tool while sharing the same specs.
 
-Run `lightspec update` whenever someone switches tools so your agents pick up the latest instructions and slash-command bindings.
+When someone adopts a new tool, run `lightspec init --tools <id>` to add its skills. Run `lightspec update` to refresh the instructions and skills of tools that are already configured.
 
 ## Updating LightSpec
 
@@ -391,7 +375,7 @@ Run `lightspec update` whenever someone switches tools so your agents pick up th
    npm install -g lightspec@latest
    ```
 2. **Refresh agent instructions**
-   - Run `lightspec update` inside each project to regenerate AI guidance and ensure the latest skills are active.
+   - Run `lightspec update` inside each project to refresh `AGENTS.md` and the skills of the tools already configured there. To add a tool, run `lightspec init --tools <id>`.
 
 ## Contributing
 
@@ -410,14 +394,13 @@ See [MAINTAINERS.md](MAINTAINERS.md) for the list of core maintainers and adviso
 
 ## Agent Skills
 
-LightSpec includes 4 Claude Code skills for the core development workflow:
+`lightspec init` installs five skills for every tool you configure:
 
-- `lightspec:agentsmd-check` - Check the completeness of AGENTS.md or CLAUDE.md
-- `lightspec:proposal` - Create a new change
-- `lightspec:apply` - Get apply instructions for implementation
-- `lightspec:archive` - Archive a completed change
-
-See [README_SKILLS.md](README_SKILLS.md) for details.
+- `lightspec-agentsmd-check` - Check the completeness of AGENTS.md or CLAUDE.md
+- `lightspec-proposal` - Create a new change
+- `lightspec-apply` - Implement an approved change and keep its tasks in sync
+- `lightspec-archive` - Archive a completed change and update the specs
+- `lightspec-loop` - Implement a change task by task through sequential subagents
 
 ## License
 
