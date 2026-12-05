@@ -71,12 +71,12 @@ See the full comparison in [How LightSpec Compares](#how-lightspec-compares).
 │ Archive & Update   │
 │ Specs (source)     │
 └────────────────────┘
+```
 
 1. Draft a change proposal that captures the spec updates you want.
 2. Review the proposal with your AI assistant until everyone agrees.
 3. Implement tasks that reference the agreed specs.
 4. Archive the change to merge the approved updates back into the source-of-truth specs.
-```
 
 ## Getting Started
 
@@ -159,7 +159,7 @@ lightspec init --tools claude-code,universal --skills-location project
 **After setup:**
 - Run `lightspec list` to verify the setup and view any active changes
 - If your coding assistant doesn't surface the new skills right away, restart it. Skills are loaded at startup, so a fresh launch ensures they appear
-- The skills are named `lightspec-proposal`, `lightspec-apply`, `lightspec-archive`, `lightspec-agentsmd-check` and `lightspec-loop`. How you invoke them depends on your assistant: as a slash command (e.g. `/lightspec-proposal` in Claude Code), a dollar command (e.g. `$lightspec-proposal` in Codex), or just by asking in plain language
+- The skills are named `lightspec-proposal`, `lightspec-apply`, `lightspec-archive`, `lightspec-agentsmd-check` and `lightspec-loop`. How you invoke them depends on your assistant: type `/lightspec-proposal` in Claude Code or mention `$lightspec-proposal` in Codex CLI. You can also ask for a LightSpec proposal in plain language; assistants that select skills automatically will load the matching one
 
 ### Optional: Populate Project Context
 
@@ -252,7 +252,7 @@ lightspec archive <change> [--yes|-y]   # Apply the change's deltas to lightspec
                                         # lightspec/changes/archive/YYYY-MM-DD-<change>/
 ```
 
-Also available: `lightspec change …` and `lightspec spec …` (show, list, validate), `lightspec config …` (global settings), `lightspec completion …` (shell completions) and `lightspec feedback <message>`. Run `lightspec --help` or `lightspec <command> --help` for every option.
+Also available: `lightspec config …` (global settings), `lightspec completion …` (shell completions) and `lightspec feedback <message>`. The older `lightspec change …` and `lightspec spec …` command groups still work but are deprecated in favour of the commands above. Run `lightspec --help` or `lightspec <command> --help` for every option.
 
 ## Example: How AI Creates LightSpec Files
 
@@ -270,7 +270,7 @@ lightspec/
         ├── design.md         # Technical decisions (optional)
         └── specs/
             └── auth/
-                └── spec.md   # Delta showing additions
+                └── spec.md   # Delta: added and modified requirements
 ```
 
 ### Existing Spec (`lightspec/specs/auth/spec.md`):
@@ -302,6 +302,14 @@ The system MUST require a second factor during login.
 #### Scenario: OTP required
 - WHEN a user submits valid credentials
 - THEN an OTP challenge is required
+
+## MODIFIED Requirements
+### Requirement: User Authentication
+The system SHALL issue a JWT only after the second factor has been verified.
+
+#### Scenario: Valid credentials and OTP
+- WHEN a user submits valid credentials and a valid OTP
+- THEN a JWT is returned
 ```
 
 ### AI-Generated Tasks (created in `lightspec/changes/add-2fa/tasks.md`):
@@ -400,7 +408,7 @@ See [MAINTAINERS.md](MAINTAINERS.md) for the list of core maintainers and adviso
 - `lightspec-proposal` - Create a new change
 - `lightspec-apply` - Implement an approved change and keep its tasks in sync
 - `lightspec-archive` - Archive a completed change and update the specs
-- `lightspec-loop` - Implement a change task by task through sequential subagents
+- `lightspec-loop` - Implement several active changes one after another, each in a fresh subagent
 
 ## License
 

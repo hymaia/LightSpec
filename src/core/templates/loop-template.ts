@@ -25,7 +25,7 @@ Implement LightSpec changes by dispatching a fresh subagent per change, with cle
 3. For each change ID, execute the cycle below sequentially:
    - Dispatch a fresh general-purpose subagent.
    - First subagent action: clear context (for example, \`/clear\` if your assistant supports it).
-   - Run \`lightspec apply <change-id>\`.
+   - Follow the \`lightspec-apply\` skill for \`<change-id>\` (read \`lightspec/changes/<change-id>/\` proposal.md, design.md if present, and tasks.md).
    - Implement all required code/docs/tests.
    - Run \`lightspec archive <change-id> --yes\` once implementation is complete.
    - Verify the archive succeeded before moving to the next change.
@@ -35,8 +35,8 @@ Implement LightSpec changes by dispatching a fresh subagent per change, with cle
 \`\`\`
 You are implementing one specific LightSpec change. Follow this workflow:
 1. First action: clear your context to avoid contamination from prior work.
-2. Run: lightspec apply <change-id>
-3. Implement all tasks in the change proposal.
+2. Follow the lightspec-apply skill for <change-id>: read lightspec/changes/<change-id>/proposal.md, design.md (if present) and tasks.md.
+3. Implement all tasks, marking each one complete in tasks.md.
 4. Archive the completed change: lightspec archive <change-id> --yes
 5. Report completion status and stop.
 \`\`\`
@@ -54,9 +54,9 @@ You are implementing one specific LightSpec change. Follow this workflow:
 
 ## Error Handling
 - If a subagent fails implementation, report the failure and ask whether to retry with a fresh subagent, skip, or abort.
-- If \`lightspec apply\` or \`lightspec archive\` fails, stop and request user confirmation before continuing.
+- If implementation or \`lightspec archive\` fails, stop and request user confirmation before continuing.
 
 ## Integration
-- Uses \`lightspec-apply\` workflow semantics through \`lightspec apply <change-id>\`.
+- Uses the \`lightspec-apply\` skill to implement each change.
 - Uses \`lightspec-archive\` workflow semantics through \`lightspec archive <change-id> --yes\`.
 `;
